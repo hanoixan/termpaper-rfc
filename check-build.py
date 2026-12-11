@@ -71,7 +71,7 @@ def main() -> int:
             problems.append(f"html: missing section {number} {title}")
 
     ids = set(re.findall(r'\bid="([^"]+)"', page))
-    for target in sorted(set(re.findall(r'\bhref="#([^"]+)"', page))):
+    for target in sorted(set(re.findall(r'<a\b[^>]*\bhref="#([^"]+)"', page))):
         if html.unescape(target) not in ids:
             problems.append(f"html: a link to #{target}, which is nowhere in the page")
 
