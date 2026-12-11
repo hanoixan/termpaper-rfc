@@ -1,6 +1,8 @@
-# The Termpaper Protocol (OSC 1338)
+# The Termpaper Protocol (OSC 1533)
 
 The Termpaper protocol lets a program running in a terminal display rich content (HTML pages inline between its output, and live pixel canvases bound to character cells) and exchange messages with that content, using only its standard input and output. It works through a Unix PTY, Windows ConPTY, SSH and terminal multiplexers. Termpaper (<https://github.com/hanoixan/termpaper>) is its first implementation.
+
+The number 1533 reads as "i-see" in leetspeak, as iTerm2's OSC 1337 reads as "leet": the protocol is about what a terminal can show.
 
 This is the first public draft, and it may still change. It is an independent specification: it uses the form and tools of an Internet-Draft, but has not been submitted to the IETF.
 

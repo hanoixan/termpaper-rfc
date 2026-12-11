@@ -13,7 +13,7 @@ import re
 import sys
 
 REQUIRED = [
-    "The Termpaper Protocol (OSC 1338)",
+    "The Termpaper Protocol (OSC 1533)",
     "S. Dunn",
     "The Termpaper authors",
     "Creative Commons Attribution 4.0 International license",

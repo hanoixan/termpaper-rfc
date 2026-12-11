@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "a message between keys",
-      "input": ["a\u00011338;hr;k=1;y\u0007b"],
+      "input": ["a\u00011533;hr;k=1;y\u0007b"],
       "events": [["key", "a"], ["frame", "hr;k=1;y"], ["key", "b"]]
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "name": "a SOH then a message",
-      "input": ["\u0001\u00011338;hr;k=1\u0007"],
+      "input": ["\u0001\u00011533;hr;k=1\u0007"],
       "events": [["key", "\u0001"], ["frame", "hr;k=1"]]
     },
     {
@@ -29,47 +29,47 @@
     },
     {
       "name": "a stray header is canceled by Enter, which is a key",
-      "input": ["\u00011338;abc\rls\r"],
+      "input": ["\u00011533;abc\rls\r"],
       "events": [["key", "\rls\r"]]
     },
     {
       "name": "a stray header is canceled by an arrow key",
-      "input": ["\u00011338;ab\u001b[A"],
+      "input": ["\u00011533;ab\u001b[A"],
       "events": [["key", "\u001b[A"]]
     },
     {
       "name": "a SOH inside a message cancels it and starts the next",
-      "input": ["\u00011338;ab\u00011338;hr;k=2\u0007"],
+      "input": ["\u00011533;ab\u00011533;hr;k=2\u0007"],
       "events": [["frame", "hr;k=2"]]
     },
     {
       "name": "DEL cancels a message",
-      "input": ["\u00011338;hr\u007fz"],
+      "input": ["\u00011533;hr\u007fz"],
       "events": [["key", "\u007fz"]]
     },
     {
       "name": "a character past ASCII cancels a message",
-      "input": ["\u00011338;héz"],
+      "input": ["\u00011533;héz"],
       "events": [["key", "éz"]]
     },
     {
       "name": "a message of the longest length",
-      "input": ["\u00011338;x;k=1:", {"repeat": "A", "count": 65523}, "\u0007z"],
+      "input": ["\u00011533;x;k=1:", {"repeat": "A", "count": 65523}, "\u0007z"],
       "events": [["frame", ["x;k=1:", {"repeat": "A", "count": 65523}]], ["key", "z"]]
     },
     {
       "name": "one byte longer: dropped up to its BEL",
-      "input": ["\u00011338;x;k=1:", {"repeat": "A", "count": 65524}, "AAAA\u0007after"],
+      "input": ["\u00011533;x;k=1:", {"repeat": "A", "count": 65524}, "AAAA\u0007after"],
       "events": [["key", "after"]]
     },
     {
       "name": "too long, and never ended: a control character ends the dropping and is a key",
-      "input": ["\u00011338;x;k=1:", {"repeat": "A", "count": 70000}, "\rnext"],
+      "input": ["\u00011533;x;k=1:", {"repeat": "A", "count": 70000}, "\rnext"],
       "events": [["key", "\rnext"]]
     },
     {
       "name": "too long: a SOH after it starts a message",
-      "input": ["\u00011338;x;k=1:", {"repeat": "A", "count": 70000}, "\u00011338;hr;k=3\u0007"],
+      "input": ["\u00011533;x;k=1:", {"repeat": "A", "count": 70000}, "\u00011533;hr;k=3\u0007"],
       "events": [["frame", "hr;k=3"]]
     },
     {
@@ -86,17 +86,17 @@
     },
     {
       "name": "a byte within 100 ms still makes a message",
-      "steps": [{"at": 0, "input": "\u0001"}, {"at": 99, "idle": true}, {"at": 99, "input": "1338;hr;k=1\u0007"}],
+      "steps": [{"at": 0, "input": "\u0001"}, {"at": 99, "idle": true}, {"at": 99, "input": "1533;hr;k=1\u0007"}],
       "events": [["frame", "hr;k=1"]]
     },
     {
       "name": "the 100 ms run from the last byte of the header",
-      "steps": [{"at": 0, "input": "\u000113"}, {"at": 60, "input": "3"}, {"at": 120, "idle": true}, {"at": 160, "idle": true}, {"at": 161, "input": "8;x"}],
-      "events": [["key", "\u00011338;x"]]
+      "steps": [{"at": 0, "input": "\u000115"}, {"at": 60, "input": "3"}, {"at": 120, "idle": true}, {"at": 160, "idle": true}, {"at": 161, "input": "3;x"}],
+      "events": [["key", "\u00011533;x"]]
     },
     {
       "name": "a message's body never times out",
-      "steps": [{"at": 0, "input": "\u00011338;hr"}, {"at": 5000, "idle": true}, {"at": 5001, "input": ";k=1\u0007"}],
+      "steps": [{"at": 0, "input": "\u00011533;hr"}, {"at": 5000, "idle": true}, {"at": 5001, "input": ";k=1\u0007"}],
       "events": [["frame", "hr;k=1"]]
     }
   ]

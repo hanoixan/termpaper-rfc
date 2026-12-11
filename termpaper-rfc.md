@@ -1,5 +1,5 @@
 ---
-title: "The Termpaper Protocol (OSC 1338)"
+title: "The Termpaper Protocol (OSC 1533)"
 abbrev: "Termpaper Protocol"
 category: info
 submissiontype: independent
@@ -245,7 +245,7 @@ The protocol borrows what the terminal ecosystem has found to work: OSC framing 
 
 ## Output direction {#output-direction}
 
-Messages from the application are Operating System Command (OSC) sequences with the number **1338**, which every PTY layer passes through.
+Messages from the application are Operating System Command (OSC) sequences with the number **1533**, which every PTY layer passes through.
 
 ## Input direction {#input-direction}
 
@@ -280,8 +280,8 @@ BEL is also safe in the input direction. These bytes MUST NOT appear in input fr
 
 Protocol messages and normal data share the same streams. Normal data may appear before or after a complete message, never inside one.
 
-- **Output.** The terminal scans the output stream for `ESC ] 1338 ;` and consumes everything up to the string terminator as one message. Bytes outside messages are rendered as usual. OSC sequences with other numbers are not affected.
-- **Input.** The application scans stdin for `SOH 1338 ;` and consumes everything up to BEL as one message. Bytes outside messages are keyboard or paste data.
+- **Output.** The terminal scans the output stream for `ESC ] 1533 ;` and consumes everything up to the string terminator as one message. Bytes outside messages are rendered as usual. OSC sequences with other numbers are not affected.
+- **Input.** The application scans stdin for `SOH 1533 ;` and consumes everything up to BEL as one message. Bytes outside messages are keyboard or paste data.
 
 Section {{parsing}} gives both scanners exactly, with what cancels a message and what bounds it.
 
@@ -322,18 +322,18 @@ The terminal MUST NOT write anything else to stdin: nothing for an output-only s
 
 ## Echo of input messages {#echo-of-input-messages}
 
-**Echo.** Whatever the terminal writes to stdin is echoed onto the output by a reader that has echo on: on Windows, a console reader with line input and echo input on (cmd.exe and PowerShell at their prompts, or a program that has not turned them off, {{ordering-and-raw-input}}), which ConPTY renders; on Unix, a tty in canonical mode with echo. Input-direction messages are echoed with the rest, either raw (`SOH 1338;…BEL`) or in caret notation (`^A1338;…^G`, as ConPTY and a Unix tty with `ECHOCTL` show control characters). A reader echoes when it reads: at once at a prompt, or later, when a program that did not read a reply exits and the shell reads it as type-ahead.
+**Echo.** Whatever the terminal writes to stdin is echoed onto the output by a reader that has echo on: on Windows, a console reader with line input and echo input on (cmd.exe and PowerShell at their prompts, or a program that has not turned them off, {{ordering-and-raw-input}}), which ConPTY renders; on Unix, a tty in canonical mode with echo. Input-direction messages are echoed with the rest, either raw (`SOH 1533;…BEL`) or in caret notation (`^A1533;…^G`, as ConPTY and a Unix tty with `ECHOCTL` show control characters). A reader echoes when it reads: at once at a prompt, or later, when a program that did not read a reply exits and the shell reads it as type-ahead.
 
 A terminal MAY remove these echoes from the output it shows. A terminal that does MUST keep to these bounds, so that output it did not cause is never hidden:
 
-- **Exact copies only.** It removes only an exact copy, raw or in caret notation, of a whole message it wrote to that PTY, and each message's copy at most once. Output that merely contains `^A1338;` or SOH `1338;` (a file quoting this document, a log of a session) is shown as it is.
+- **Exact copies only.** It removes only an exact copy, raw or in caret notation, of a whole message it wrote to that PTY, and each message's copy at most once. Output that merely contains `^A1533;` or SOH `1533;` (a file quoting this document, a log of a session) is shown as it is.
 - **Recent messages only.** A message is looked for during 10 seconds after it was written, and the terminal remembers at most 32 messages, and 256 KiB of them (counted as written, not twice for the two echo forms), per PTY; older ones are forgotten. So the type-ahead case above is covered only for a short program: the echo of a reply that a program running longer than 10 seconds left unread is shown when the shell reads it.
-- **Control sequences inside.** ConPTY draws an echo with cursor moves inside it (`^A ESC[1;3H 1338;… ESC[1;21H ^G`). Inside a match, a CSI sequence (ESC `[`, parameter and intermediate bytes, a final byte) of at most 32 bytes is held with the echo and removed with it; it does not count towards the match. Any other byte that does not match ends the match; the bytes held are then looked at again from the second on, since an echo may begin inside them.
+- **Control sequences inside.** ConPTY draws an echo with cursor moves inside it (`^A ESC[1;3H 1533;… ESC[1;21H ^G`). Inside a match, a CSI sequence (ESC `[`, parameter and intermediate bytes, a final byte) of at most 32 bytes is held with the echo and removed with it; it does not count towards the match. Any other byte that does not match ends the match; the bytes held are then looked at again from the second on, since an echo may begin inside them.
 - **Hold little, and only when an echo is due.** It holds output back only while the bytes held are the start of the echo of a message it remembers: never more than twice the longest message ({{message-size}}), CSI sequences included. Held bytes that stop matching, or whose message is forgotten, are shown in their place, and so are held bytes after which no output has come for 50 ms: a `^` or SOH that ends the output (a prompt, a typed `^`) waits at most that long, even while a reply's echo is due. When the output ends, whatever is held is shown before the program's exit is reported. While it remembers no message it holds nothing: a `^` or SOH at the end of a read is shown at once.
 
 Removing the echo from the screen does not remove the message from the reader's line buffer: a shell that reads a reply as type-ahead still has it on its command line. Programs avoid both by reading in raw mode while they have a handshake scope ({{ordering-and-raw-input}}), and by waiting for the replies they ask for ({{mq}}, {{sr}}).
 
-**Known limit on Windows: hidden text still takes rows in ConPTY.** ConPTY keeps its own copy of the screen and lays out everything it renders there, an echo included, before the terminal sees it. Text the terminal then does not show (an echo it removes, or protocol text such as `SOH 1338;…` with no BEL that it hides) takes rows in ConPTY's screen that the terminal's does not have, once it wraps or ends a line. ConPTY places some later output by absolute row (a shell's line editing at its prompt does), so that output can land a row or more off: a prompt overwritten, a command's echo on the line above. Programs keep it rare by reading in raw mode while they have a handshake scope ({{ordering-and-raw-input}}), so that no reply is echoed.
+**Known limit on Windows: hidden text still takes rows in ConPTY.** ConPTY keeps its own copy of the screen and lays out everything it renders there, an echo included, before the terminal sees it. Text the terminal then does not show (an echo it removes, or protocol text such as `SOH 1533;…` with no BEL that it hides) takes rows in ConPTY's screen that the terminal's does not have, once it wraps or ends a line. ConPTY places some later output by absolute row (a shell's line editing at its prompt does), so that output can land a row or more off: a prompt overwritten, a command's echo on the line above. Programs keep it rare by reading in raw mode while they have a handshake scope ({{ordering-and-raw-input}}), so that no reply is echoed.
 
 *Note (non-normative).* Termpaper accepts this limit: it does not have ConPTY redraw after hidden text, and the bundled ConPTY does not redraw on a resize, so resizing does not put the rows right either. For resizes Termpaper does something of its own: after a pane resizes, it holds the pane's input until the pseudo console has the new size, so ConPTY does not echo what is typed laid out for the old width.
 
@@ -352,7 +352,7 @@ Each direction is parsed by a byte state machine with a bounded buffer, in the m
 | escape | any other | ESC and the byte are text; ground |
 | osc-number | a digit, up to 5 | keep it; osc-number |
 | osc-number | a sixth digit | ESC `]`, the digits and this one are text; ground |
-| osc-number | `;` after exactly `1338` | body, empty |
+| osc-number | `;` after exactly `1533` | body, empty |
 | osc-number | `;` after other digits | ESC `]`, the digits and `;` are text (another OSC, for the rest of the terminal); ground |
 | osc-number | any other | ESC `]` and the digits are text; the byte is parsed again in ground |
 | body | BEL | the body is a message; ground |
@@ -377,7 +377,7 @@ A message whose body breaks the grammar of {{structure}} (a control character in
 |---|---|---|
 | ground | SOH | header, holding the SOH |
 | ground | any other | a key |
-| header | the next byte of `1338;` | hold it; header, or body (empty) after the `;` |
+| header | the next byte of `1533;` | hold it; header, or body (empty) after the `;` |
 | header | any other | the SOH and the bytes held are keys; the byte is parsed again in ground |
 | body | BEL | the body is a message; ground |
 | body | 0x20–0x7E, the body under `MAX` − 7 | keep it; body |
@@ -387,8 +387,8 @@ A message whose body breaks the grammar of {{structure}} (a control character in
 | discard | 0x20–0x7E | dropped; discard |
 | discard | any other | the byte is parsed again in ground |
 
-- **A lone SOH.** SOH is also a key: Ctrl+A (readline and Emacs: beginning of line; tmux's default prefix). A SOH not followed by `1338;` is a key, and so are the bytes after it: an application that reads keys gets them all, in order. An application MAY hold a SOH, and the part of `1338;` after it, until the next byte shows which it is, but SHOULD pass them on as keys once 100 ms pass after the last of them with no further byte: a user's Ctrl+A alone must not wait for the next key. The terminal writes each message in one write, so its messages do not pause there. A message's body never times out.
-- **A stray header.** Keys typed after a stray `SOH 1338;` (pasted text, say) are swallowed only until the first control character (Enter, Escape, an arrow key, Backspace): that cancels the message and is itself a key.
+- **A lone SOH.** SOH is also a key: Ctrl+A (readline and Emacs: beginning of line; tmux's default prefix). A SOH not followed by `1533;` is a key, and so are the bytes after it: an application that reads keys gets them all, in order. An application MAY hold a SOH, and the part of `1533;` after it, until the next byte shows which it is, but SHOULD pass them on as keys once 100 ms pass after the last of them with no further byte: a user's Ctrl+A alone must not wait for the next key. The terminal writes each message in one write, so its messages do not pause there. A message's body never times out.
+- **A stray header.** Keys typed after a stray `SOH 1533;` (pasted text, say) are swallowed only until the first control character (Enter, Escape, an arrow key, Backspace): that cancels the message and is itself a key.
 - **Text.** An application decodes the keys it reads with a decoder that replaces bytes it cannot decode, never one that fails: one bad byte must not stop it reading.
 
 # Message format {#message-format}
@@ -397,8 +397,8 @@ A message whose body breaks the grammar of {{structure}} (a control character in
 
 ~~~abnf
 message    = out-message / in-message
-out-message = ESC "]" "1338;" body out-term
-in-message = SOH "1338;" body BEL
+out-message = ESC "]" "1533;" body out-term
+in-message = SOH "1533;" body BEL
 out-term   = BEL / ESC "\"
 body       = command *( ";" field ) [ ":" payload ]
 command    = 1*2LCALPHA
@@ -560,8 +560,8 @@ Output can make a terminal hold pages, images, blobs and messages. Every resourc
 **`le`: limit exceeded.**
 
 ~~~
-SOH 1338;le;k=<short id>;c=<command>[;i=<id>|v=<id>|t=<id>|h=<handle>] BEL
-SOH 1338;le;k=<short id>;c=bl;v=<canvas>[;n=<name>][;h=<hash>] BEL
+SOH 1533;le;k=<short id>;c=<command>[;i=<id>|v=<id>|t=<id>|h=<handle>] BEL
+SOH 1533;le;k=<short id>;c=bl;v=<canvas>[;n=<name>][;h=<hash>] BEL
 ~~~
 
 The terminal sends `le` when it refuses a message for a limit of this table, other than a scope (which gets an `sr` without `s`).
@@ -635,7 +635,7 @@ Keys are per command: the same letters mean different things in different comman
 ## `mq`: metadata query {#mq}
 
 ~~~
-E]1338;mq;h=<handle>[;wh][;ww][;r][;c][;cw][;ch][;dpr][;cs] ST
+E]1533;mq;h=<handle>[;wh][;ww][;r][;c][;cw][;ch][;dpr][;cs] ST
 ~~~
 
 | Key | Req | Value | Meaning |
@@ -652,7 +652,7 @@ E]1338;mq;h=<handle>[;wh][;ww][;r][;c][;cw][;ch][;dpr][;cs] ST
 ## `mr`: metadata response {#mr}
 
 ~~~
-SOH 1338;mr;h=<handle>[;k=<short id>][;v=<version>;f=<features>][;wh=<px>][;ww=<px>][;r=<n>][;c=<n>][;cw=<px>][;ch=<px>][;dpr=<x>][;cs=<y|n|p>] BEL
+SOH 1533;mr;h=<handle>[;k=<short id>][;v=<version>;f=<features>][;wh=<px>][;ww=<px>][;r=<n>][;c=<n>][;cw=<px>][;ch=<px>][;dpr=<x>][;cs=<y|n|p>] BEL
 ~~~
 
 | Key | Value |
@@ -706,7 +706,7 @@ A terminal that implements a profile lists its features; the profile's name is n
 ## `ms`: metadata subscribe {#ms}
 
 ~~~
-E]1338;ms;k=<short id>;h=<handle>[;<flags as in mq>] ST
+E]1533;ms;k=<short id>;h=<handle>[;<flags as in mq>] ST
 ~~~
 
 - **Scope.** Subscriptions belong to a handshake scope.
@@ -765,14 +765,14 @@ Keys are always exactly 6 characters. Short ids ({{sr}}) are at most 5, so the t
 ## `sc`: opening and ending a scope {#sc}
 
 ~~~
-E]1338;sc;k=<key>[;h][;q=<0|1>] ST    open the scope; h = expect a handshake; q = error replies (6.8)
-E]1338;sc;k=<key or short id>;x ST     end the scope
+E]1533;sc;k=<key>[;h][;q=<0|1>] ST    open the scope; h = expect a handshake; q = error replies (6.8)
+E]1533;sc;k=<key or short id>;x ST     end the scope
 ~~~
 
 A handshake `sc` MAY also carry a blob cache token:
 
 ~~~
-E]1338;sc;k=<key>;h;bc=<token> ST
+E]1533;sc;k=<key>;h;bc=<token> ST
 ~~~
 
 **`bc`: the blob cache token.** 22 Base64url characters (128 bits), which the program chooses at random once per process and reuses on every rebuild. It names the program's blob cache in this pane ({{bl}}): holding the token is what grants access to it, and the terminal never lists one token's blobs to a scope opened with another. A terminal ignores `bc` on an output-only `sc`, and ignores a malformed one. A handshake scope without a token (none sent, or a malformed one) still gets its blobs delivered, but none is kept for it: its `sr` lists no `bh`, and every reference it sends is answered with `be`.
@@ -828,8 +828,8 @@ A message with the scope's full key sent after `sr` reaches no scope, and is ign
 ## `sr`: the handshake reply {#sr}
 
 ~~~
-SOH 1338;sr;k=<key>;s=<short id>;cs=<y|n|p>[;bh=<hash>,<hash>,…] BEL
-SOH 1338;sr;k=<key>;cs=<…> BEL                     refused: no s
+SOH 1533;sr;k=<key>;s=<short id>;cs=<y|n|p>[;bh=<hash>,<hash>,…] BEL
+SOH 1533;sr;k=<key>;cs=<…> BEL                     refused: no s
 ~~~
 
 | Key | Meaning |
@@ -873,9 +873,9 @@ The hash therefore says whether the terminal received every byte the program sen
 **Heartbeat.** The program sends a heartbeat at least every 3 seconds:
 
 ~~~
-E]1338;hb;k=<short id> ST
-SOH 1338;hr;k=<short id>;y;f=<hash>;cs=<y|n|p> BEL      alive
-SOH 1338;hr;k=<short id> BEL                           lapsed: rebuild
+E]1533;hb;k=<short id> ST
+SOH 1533;hr;k=<short id>;y;f=<hash>;cs=<y|n|p> BEL      alive
+SOH 1533;hr;k=<short id> BEL                           lapsed: rebuild
 ~~~
 
 `f` is the terminal's current hash, as 16 lowercase hexadecimal digits.
@@ -933,7 +933,7 @@ Output-only programs cannot hear about a change of consent. Their output is held
 A program that asks for them, with `q=1` on its handshake `sc`, hears why a message for its scope was not carried out:
 
 ~~~
-SOH 1338;er;k=<short id>[;c=<cmd>][;i=<n>|;v=<n>];e=<code> BEL
+SOH 1533;er;k=<short id>[;c=<cmd>][;i=<n>|;v=<n>];e=<code> BEL
 ~~~
 
 | Key | Meaning |
@@ -963,8 +963,8 @@ In a handshake scope, every item has a channel automatically: line feed content 
 ## `x`: transmit {#x}
 
 ~~~
-E]1338;x;k=<short id>;i=<content>|v=<canvas>:<base64> ST       program to item
-SOH 1338;x;k=<short id>;i=<content>|v=<canvas>:<base64> BEL    item to program
+E]1533;x;k=<short id>;i=<content>|v=<canvas>:<base64> ST       program to item
+SOH 1533;x;k=<short id>;i=<content>|v=<canvas>:<base64> BEL    item to program
 ~~~
 
 - **Exactly one item.** Every `x` carries exactly one of `i` or `v`.
@@ -989,8 +989,8 @@ The terminal sends these to a program as `x` on an item's channel, in addition t
 ## `e`: end an item's channel {#e}
 
 ~~~
-E]1338;e;k=<short id>;i=<content>|v=<canvas> ST       program ends it
-SOH 1338;e;k=<short id>;i=<content>|v=<canvas> BEL    terminal ends it
+E]1533;e;k=<short id>;i=<content>|v=<canvas> ST       program ends it
+SOH 1533;e;k=<short id>;i=<content>|v=<canvas> BEL    terminal ends it
 ~~~
 
 - **After `e`.** No further `x` is sent for that item, and the item ends and follows its lifetime, `l`: line feed content by 8, canvases by 9.8.
@@ -1031,9 +1031,9 @@ Pages of output-only scopes always have modal focus: they have no program to rou
 **Routing through the program.** A page made with `rf` has every offered event go to its program first, which routes it, and hears the page's answer:
 
 ~~~
-SOH 1338;ie;k=<short id>;i=<content>|v=<canvas>;n=<seq>;t=<k|m|b|w>:<base64 JSON> BEL      terminal to program
-E]1338;ir;k=<short id>;n=<seq>[-<seq>];r=<p|c|d> ST                                      program to terminal
-SOH 1338;ia;k=<short id>;n=<seq>;c=<y|n|t> BEL                                           terminal to program
+SOH 1533;ie;k=<short id>;i=<content>|v=<canvas>;n=<seq>;t=<k|m|b|w>:<base64 JSON> BEL      terminal to program
+E]1533;ir;k=<short id>;n=<seq>[-<seq>];r=<p|c|d> ST                                      program to terminal
+SOH 1533;ia;k=<short id>;n=<seq>;c=<y|n|t> BEL                                           terminal to program
 ~~~
 
 - **`ie`** is the event. `n` numbers the scope's events, 1 for the first after the scope opens, one more for each, across all its pages. `t` is its kind. The payload is a JSON object:
@@ -1114,7 +1114,7 @@ Messages between the runtime and the terminal (named with `_`) are the terminal'
 # Line feed mode: `c` {#line-feed-mode-c}
 
 ~~~
-E]1338;c;k=<scope>;i=<content>;cb=[<edge>][;ct=[<edge>]][;cl=[<edge>]][;cr=[<edge>]][;nr][;ov]
+E]1533;c;k=<scope>;i=<content>;cb=[<edge>][;ct=[<edge>]][;cl=[<edge>]][;cr=[<edge>]][;nr][;ov]
         [;m=<mask>][;nf][;tn][;a=<scale>][;j=<hv>][;ed=<modes>][;l=<f|r>][;z][;p]:<base64 html> ST
 
 edge = [ "-" ] 1*5DIGIT          0–65535, either sign; "-0" is not "0"
@@ -1300,7 +1300,7 @@ In a terminal without the protocol, every message is dropped and the printed tex
 ## `cv`: canvas define {#cv}
 
 ~~~
-E]1338;cv;k=<scope>;v=<id>[;w=<px>;h=<px>][;l=<f|r>][;z][;p]:<base64 html> ST
+E]1533;cv;k=<scope>;v=<id>[;w=<px>;h=<px>][;l=<f|r>][;z][;p]:<base64 html> ST
 ~~~
 
 | Key | Req | Value | Meaning |
@@ -1323,7 +1323,7 @@ E]1338;cv;k=<scope>;v=<id>[;w=<px>;h=<px>][;l=<f|r>][;z][;p]:<base64 html> ST
 ## `td`: texture define {#td}
 
 ~~~
-E]1338;td;k=<scope>;t=<id>;v=<canvas>[;x=<px>;y=<px>;w=<px>;h=<px>][;r=<rows>;c=<cols>][;g=<cols>x<rows>]
+E]1533;td;k=<scope>;t=<id>;v=<canvas>[;x=<px>;y=<px>;w=<px>;h=<px>][;r=<rows>;c=<cols>][;g=<cols>x<rows>]
          [;m=<mask>][;nf][;in][;tn][;a=<scale>][;j=<hv>][;ed=<modes>] ST
 ~~~
 
@@ -1370,9 +1370,9 @@ A texture defined without `g` is a grid of one.
 ## `d`: draw runs {#d}
 
 ~~~
-E]1338;d;k=<scope>;t=<id>[;o=<row>,<col>] ST              start a run
-E]1338;d;k=<scope>;t=<id>;u=<code>[;n=<count>] ST         start a glyph run
-E]1338;d;k=<scope> ST                                     end the run
+E]1533;d;k=<scope>;t=<id>[;o=<row>,<col>] ST              start a run
+E]1533;d;k=<scope>;t=<id>;u=<code>[;n=<count>] ST         start a glyph run
+E]1533;d;k=<scope> ST                                     end the run
 ~~~
 
 **Starting a run.** `d;k;t` sets the draw pen to texture `t` of scope `k`. The pen is cursor state, like SGR attributes.
@@ -1429,7 +1429,7 @@ Any other character prints unbound. Without `n`, the run covers the rest of `t`'
 ## `dr`: draw rectangle {#dr}
 
 ~~~
-E]1338;dr;k=<scope>;t=<id>[;o=<row>,<col>] ST
+E]1533;dr;k=<scope>;t=<id>[;o=<row>,<col>] ST
 ~~~
 
 `dr` MUST behave exactly as if the program had sent all of the following:
@@ -1453,8 +1453,8 @@ This has three consequences:
 ## `cx` and `tx`: releasing ids {#cx-and-tx}
 
 ~~~
-E]1338;cx;k=<scope>;v=<id>[;n=<count>] ST
-E]1338;tx;k=<scope>;t=<id>[;n=<count>] ST
+E]1533;cx;k=<scope>;v=<id>[;n=<count>] ST
+E]1533;tx;k=<scope>;t=<id>[;n=<count>] ST
 ~~~
 
 - **The range.** Each releases ids `id` to `id + n − 1` in the scope. `n` defaults to 1. Undefined ids in the range are skipped.
@@ -1580,9 +1580,9 @@ Output-only scopes have no timeout ({{limits}}).
 ## `bl`: blob streams {#bl}
 
 ~~~
-E]1338;bl;k=<short id>;v=<canvas>;n=<name>;h=<hash>[;t=<mime>][;z][;p]:<base64> ST    with data
-E]1338;bl;k=<short id>;v=<canvas>;n=<name>;h=<hash>[;t=<mime>] ST                       by reference
-SOH 1338;be;k=<short id>;n=<name>;h=<hash> BEL                                          missing or refused
+E]1533;bl;k=<short id>;v=<canvas>;n=<name>;h=<hash>[;t=<mime>][;z][;p]:<base64> ST    with data
+E]1533;bl;k=<short id>;v=<canvas>;n=<name>;h=<hash>[;t=<mime>] ST                       by reference
+SOH 1533;be;k=<short id>;n=<name>;h=<hash> BEL                                          missing or refused
 ~~~
 
 - **What it does.** `bl` delivers a binary object, such as a video file, to canvas `v`'s page under `name`: 1–64 characters of `0-9`, `A-Z`, `a-z`, `.`, `_` and `-`, since `be` echoes it into stdin ({{when-the-terminal-writes-to-stdin}}). A `bl` with any other name is ignored. It needs a handshake scope.
@@ -1674,7 +1674,7 @@ The protocol works through anything that passes its bytes on unchanged, in order
 
 The terminal writes its replies into the PTY, and the PTY hands them to whichever process reads it next. While a program lives and reads, that is the program. But:
 
-- output that sends 1338 messages need not come from a program that reads at all: a file shown with `cat`, a page fetched with `curl`, a commit message in `git log`, or a background job can carry any message;
+- output that sends 1533 messages need not come from a program that reads at all: a file shown with `cat`, a page fetched with `curl`, a commit message in `git log`, or a background job can carry any message;
 - a program can exit, crash or be stopped while its scope still looks live, for up to the 6 seconds of a lapse where the terminal cannot see the foreground process group ({{lapse}});
 - a reply sent late would go to whoever reads by then. So the terminal answers `mq`, `hb` and a handshake `sc` as they arrive, even while it holds the output for the consent question, and sends no reply for messages the held output shows to be from a program already gone ({{consent}}).
 
@@ -1682,10 +1682,10 @@ Then the shell reads the reply as typed input. Readline takes SOH as Ctrl+A and 
 
 - **Grammars, not echoes.** The only values chosen by output that a terminal ever writes back are the `mq` and `ms` handle (1–16 Base62 characters, {{mq}}, {{ms}}), the scope key (6 Base62 characters, {{the-scope-key}}) and blob names (1–64 of `0-9 A-Z a-z . _ -`, {{bl}}), plus the `k` of an `hb` (1–5 Base62 characters, {{heartbeat-and-state-hash}}). A message whose value fails its grammar gets no reply. A Base62 handle, key or short id after `=` cannot run anything on a command line.
 - **Short ids only.** `hb` is answered only when its `k` has the short id grammar ({{heartbeat-and-state-hash}}): an `hb` with an arbitrary `k` would otherwise be an echo with no grammar at all.
-- **No line ends.** No reply contains CR, LF or ESC ({{input-direction}}), so none submits a command or starts a terminal sequence. At worst a stray reply leaves inert words such as `1338;mr;h=q1;cs=y` on the command line, in plain view before the user presses Enter, and the command words in it are fixed by the terminal.
+- **No line ends.** No reply contains CR, LF or ESC ({{input-direction}}), so none submits a command or starts a terminal sequence. At worst a stray reply leaves inert words such as `1533;mr;h=q1;cs=y` on the command line, in plain view before the user presses Enter, and the command words in it are fixed by the terminal.
 - **Unguessable addresses.** Everything else the terminal writes (`x`, `e`, `be`, `le`, `hr` with `y`, `mr` for subscriptions, `ie`, `ia`) goes only to a live short id, which output cannot guess ({{sr}}), and carries program-chosen text only as Base64 or in the grammars above. What closes the echo-back class is the grammars and the missing line ends; random short ids add little to it, since a reply to a short id still goes to stdin, which the output cannot read. Their main value is keeping replayed output out of live scopes ({{sr}}).
 
-**Guessing by volume.** The short id is unguessable per try, not per gigabyte. A guess is a message of about 20 bytes (`E]1338;sc;k=Xk2Q9;x\a`), so output of 1 GB (a large file shown with `cat`, a hostile download) can try about 50 million ids. With Termpaper's 5 characters (62^5 = 916,132,832 ids), that finds a given live short id with probability about 5% per GB, and proportionally more when several handshake scopes are live in the pane. What a hit allows is what the id grants ({{sr}}), and no more:
+**Guessing by volume.** The short id is unguessable per try, not per gigabyte. A guess is a message of about 20 bytes (`E]1533;sc;k=Xk2Q9;x\a`), so output of 1 GB (a large file shown with `cat`, a hostile download) can try about 50 million ids. With Termpaper's 5 characters (62^5 = 916,132,832 ids), that finds a given live short id with probability about 5% per GB, and proportionally more when several handshake scopes are live in the pane. What a hit allows is what the id grants ({{sr}}), and no more:
 
 - it can end the scope (`sc;…;x`), or release its canvases and textures (`cx`, `tx`) and end its channels (`e`): denial of service;
 - it can send `x` to the scope's items, which their pages receive as the program's own messages, and, with consent, show content and draw in the scope;
@@ -1701,7 +1701,7 @@ Termpaper asks by default: a program that opens a scope in a pane shows a consen
 
 Consent is granted to a pane's output, not to a program the user chose: for as long as it holds, whether always, for a pane or for one program's run, it covers whatever else writes to that pane, such as a background job. Then:
 
-- **Untrusted output runs scripts.** Output that sends 1338 messages need not come from a program the user trusts: a file shown with `cat`, a page fetched with `curl`, a commit message, a package's build log, or a remote server over SSH can open a scope and show line feed content or canvas pages. Their JavaScript runs, inside the sandbox and content policy above: it reaches no network, no other page and nothing of the terminal's, but it has the CPU, the rows it is given and the user's eye.
+- **Untrusted output runs scripts.** Output that sends 1533 messages need not come from a program the user trusts: a file shown with `cat`, a page fetched with `curl`, a commit message, a package's build log, or a remote server over SSH can open a scope and show line feed content or canvas pages. Their JavaScript runs, inside the sandbox and content policy above: it reaches no network, no other page and nothing of the terminal's, but it has the CPU, the rows it is given and the user's eye.
 - **Pages keep running when not visible.** A live page runs, though the webview may throttle it, while it is scrolled out of view, in an inactive tab, or in a minimized window, and a canvas page runs while none of its cells is on screen. It costs CPU, memory and battery until it ends (its scope ends or lapses, a prompt mark ends an output-only scope ({{lifetime}}), the user closes it, or a terminal limit forces it). Output from `cat` therefore runs until the shell's prompt returns; output from a stream that does not end (`tail -f`, a remote session) keeps its pages running. A terminal MAY throttle or pause pages it is not showing; Termpaper limits live pages ({{limits}}), ending first those longest off screen, but does not pause them.
 - **What is gained by asking.** With the default, such output shows nothing unless the user allows it, or it arrives while a program they allowed still has a scope open: until the user answers, its output waits unshown, and after **Deny** its messages are ignored ({{consent}}) and the user sees the fallback text.
 
@@ -1724,13 +1724,13 @@ The token is good only in the pane that holds the cache ({{bl}}), so a token fro
 
 ## Replayed recordings {#replayed-recordings}
 
-A recording of a session (`script`, asciinema, a saved log) holds every 1338 message the session's programs sent: their `sc` keys and `bc` tokens, their pages, their blobs. Replaying it into a terminal with this protocol (`cat typescript`, `asciinema play`) sends those messages again:
+A recording of a session (`script`, asciinema, a saved log) holds every 1533 message the session's programs sent: their `sc` keys and `bc` tokens, their pages, their blobs. Replaying it into a terminal with this protocol (`cat typescript`, `asciinema play`) sends those messages again:
 
 - with consent, the recorded pages show and run their scripts again, as untrusted output does ({{consent-and-untrusted-output}});
 - each handshake `sc` is answered with an `sr`, written into the PTY for whatever reads it, usually the shell ({{replies-reaching-the-wrong-reader}}). A replayed `sc` with `bc`, in a pane that still holds that cache, is answered with the `bh` of its blobs;
 - the replay's scopes have no program, so their heartbeats never come and they lapse in 6 seconds ({{lapse}}), and its output-only scopes end at the next prompt mark ({{lifetime}}).
 
-Tools that replay sessions SHOULD strip or neutralize OSC 1338 unless the user asks for it. A user replaying a recording is best off doing so in a pane where content is not always allowed.
+Tools that replay sessions SHOULD strip or neutralize OSC 1533 unless the user asks for it. A user replaying a recording is best off doing so in a pane where content is not always allowed.
 
 # Privacy considerations {#privacy-considerations}
 
@@ -1756,7 +1756,7 @@ The protocol works through SSH, so whatever the terminal tells a program, or let
 
 # IANA considerations {#iana-considerations}
 
-**The OSC number.** This document uses OSC number 1338. ECMA-48 defines no private-use range of OSC numbers and no registry of them; 1338 was chosen next to iTerm2's 1337, and no other use of it is known. No registration is possible or required.
+**The OSC number.** This document uses OSC number 1533. ECMA-48 defines no private-use range of OSC numbers and no registry of them; 1533 was chosen as a nod to iTerm2's 1337, and no other use of it is known. No registration is possible or required.
 
 **Registries.** This document defines the registries below. Until a registrar exists they are kept in this document, and an entry is added by a revision of it (Specification Required: a public specification of the entry, reviewed for conflicts with existing ones).
 
@@ -1780,8 +1780,8 @@ Keys in these examples: `4fT0bQ` is a program's scope key; `3` is the short id a
 ## Showing an image, output only {#showing-an-image-output-only}
 
 ~~~
-E]1338;sc;k=4fT0bQ\a
-E]1338;c;k=4fT0bQ;i=0;cb=7:<base64 html with a data: image>\a  then 8 line feeds
+E]1533;sc;k=4fT0bQ\a
+E]1533;c;k=4fT0bQ;i=0;cb=7:<base64 html with a data: image>\a  then 8 line feeds
 ~~~
 
 Two messages plus the rows, and no reply to wait for.
@@ -1789,22 +1789,22 @@ Two messages plus the rows, and no reply to wait for.
 ## An interactive page {#an-interactive-page}
 
 ~~~
-app:  E]1338;mq;h=1;cs\a                    term: SOH 1338;mr;h=1;cs=y\a
-app:  E]1338;sc;k=4fT0bQ;h\a                term: SOH 1338;sr;k=4fT0bQ;s=3;cs=y\a
-app:  E]1338;c;k=3;i=0;cb=9;p:<part 1>\a  E]1338;c;k=3;i=0;q:<part 2>\a  then 10 line feeds
-term: SOH 1338;x;k=3;i=0:<{"name":"loaded","data":{}}>\a
-app:  E]1338;x;k=3;i=0:<{"name":"update","data":…}>\a
-app:  E]1338;hb;k=3\a                       term: SOH 1338;hr;k=3;y;f=8d1c…;cs=y\a   (every 3 s)
-app:  E]1338;sc;k=3;x\a                     on exit
+app:  E]1533;mq;h=1;cs\a                    term: SOH 1533;mr;h=1;cs=y\a
+app:  E]1533;sc;k=4fT0bQ;h\a                term: SOH 1533;sr;k=4fT0bQ;s=3;cs=y\a
+app:  E]1533;c;k=3;i=0;cb=9;p:<part 1>\a  E]1533;c;k=3;i=0;q:<part 2>\a  then 10 line feeds
+term: SOH 1533;x;k=3;i=0:<{"name":"loaded","data":{}}>\a
+app:  E]1533;x;k=3;i=0:<{"name":"update","data":…}>\a
+app:  E]1533;hb;k=3\a                       term: SOH 1533;hr;k=3;y;f=8d1c…;cs=y\a   (every 3 s)
+app:  E]1533;sc;k=3;x\a                     on exit
 ~~~
 
 ## A masked image in a draw run (output only) {#a-masked-image-in-a-draw-run-output-only}
 
 ~~~
-E]1338;sc;k=4fT0bQ\a
-E]1338;cv;k=4fT0bQ;v=1;w=640;h=360;z:<page>\a
-E]1338;td;k=4fT0bQ;t=1;v=1;r=10;c=40;m=4\a
-E]1338;d;k=4fT0bQ;t=1\a E[44m<spaces where the image shows>E[49m<other text> … E]1338;d;k=4fT0bQ\a
+E]1533;sc;k=4fT0bQ\a
+E]1533;cv;k=4fT0bQ;v=1;w=640;h=360;z:<page>\a
+E]1533;td;k=4fT0bQ;t=1;v=1;r=10;c=40;m=4\a
+E]1533;d;k=4fT0bQ;t=1\a E[44m<spaces where the image shows>E[49m<other text> … E]1533;d;k=4fT0bQ\a
 ~~~
 
 The run costs 22 + 18 bytes. With a handshake scope's short id, it would be 17 + 13.
@@ -1812,27 +1812,27 @@ The run costs 22 + 18 bytes. With a handshake scope's short id, it would be 17 +
 ## A custom font with several ranges {#a-custom-font-with-several-ranges}
 
 ~~~
-E]1338;cv;k=3;v=5;w=288;h=468;z:<page drawing the glyphs>\a
-E]1338;td;k=3;t=100;v=5;x=0;y=0;w=288;h=396;g=16x11;a=stretch;tn\a
-E]1338;td;k=3;t=276;v=5;x=0;y=396;w=288;h=72;g=8x2;c=2;a=stretch;nf\a
-E]1338;tx;k=3;t=264;n=12\a
-E]1338;d;k=3;t=100;u=65;n=26\aSCORE E]1338;d;k=3;t=126;u=48;n=10\a042 E]1338;d;k=3;t=136;u=9472;n=128\a┃ E]1338;d;k=3;t=276;u=128512;n=16\a😀😎E]1338;d;k=3\a
+E]1533;cv;k=3;v=5;w=288;h=468;z:<page drawing the glyphs>\a
+E]1533;td;k=3;t=100;v=5;x=0;y=0;w=288;h=396;g=16x11;a=stretch;tn\a
+E]1533;td;k=3;t=276;v=5;x=0;y=396;w=288;h=72;g=8x2;c=2;a=stretch;nf\a
+E]1533;tx;k=3;t=264;n=12\a
+E]1533;d;k=3;t=100;u=65;n=26\aSCORE E]1533;d;k=3;t=126;u=48;n=10\a042 E]1533;d;k=3;t=136;u=9472;n=128\a┃ E]1533;d;k=3;t=276;u=128512;n=16\a😀😎E]1533;d;k=3\a
 ~~~
 
 ## A movie, delivered as a blob {#a-movie-delivered-as-a-blob}
 
 ~~~
-E]1338;cv;k=3;v=3;w=1280;h=720:<page that plays blob "movie" into the canvas>\a
-E]1338;bl;k=3;v=3;n=movie;h=<hash>;t=video/webm;p:<part 1>\a  …  E]1338;bl;k=3;v=3;n=movie;q:<last part>\a
-E]1338;td;k=3;t=7;v=3;r=18;c=64\a
-E]1338;dr;k=3;t=7\a
+E]1533;cv;k=3;v=3;w=1280;h=720:<page that plays blob "movie" into the canvas>\a
+E]1533;bl;k=3;v=3;n=movie;h=<hash>;t=video/webm;p:<part 1>\a  …  E]1533;bl;k=3;v=3;n=movie;q:<last part>\a
+E]1533;td;k=3;t=7;v=3;r=18;c=64\a
+E]1533;dr;k=3;t=7\a
 ~~~
 
 ## Suspend and resume {#suspend-and-resume}
 
 ~~~
-suspend: E]1338;sc;k=3;x\a            the SIGTSTP handler ends the scope: its items freeze or are removed
-resume:  E]1338;sc;k=9rLm2W;h\a       term: SOH 1338;sr;k=9rLm2W;s=5;cs=y\a
+suspend: E]1533;sc;k=3;x\a            the SIGTSTP handler ends the scope: its items freeze or are removed
+resume:  E]1533;sc;k=9rLm2W;h\a       term: SOH 1533;sr;k=9rLm2W;s=5;cs=y\a
          … definitions and drawing from current state, with k=5, at the cursor …
 ~~~
 
@@ -1845,12 +1845,12 @@ A program without a SIGTSTP handler (on Windows, say) finds its scope lapsed whe
 A page made with `rf` ({{input-to-pages}}). The user types `a` over it, then turns the wheel; the program's filter sends the key to the page, which leaves it, and the wheel to the console.
 
 ~~~
-app:  E]1338;c;k=3;i=0;cb=3;ac=kw;rf:<page>\a   then 4 line feeds
-term: SOH 1338;ie;k=3;i=0;n=1;t=k:<{"key":"a","code":"KeyA","typed":"a",…}>\a
-app:  E]1338;ir;k=3;n=1;r=p\a
-term: SOH 1338;ia;k=3;n=1;c=n\a                 the program types "a" itself
-term: SOH 1338;ie;k=3;i=0;n=2;t=w:<{"x":40,"y":12,"dx":0,"dy":120,"mode":0,…}>\a
-app:  E]1338;ir;k=3;n=2;r=c\a                   the terminal scrolls; no ia
+app:  E]1533;c;k=3;i=0;cb=3;ac=kw;rf:<page>\a   then 4 line feeds
+term: SOH 1533;ie;k=3;i=0;n=1;t=k:<{"key":"a","code":"KeyA","typed":"a",…}>\a
+app:  E]1533;ir;k=3;n=1;r=p\a
+term: SOH 1533;ia;k=3;n=1;c=n\a                 the program types "a" itself
+term: SOH 1533;ie;k=3;i=0;n=2;t=w:<{"x":40,"y":12,"dx":0,"dy":120,"mode":0,…}>\a
+app:  E]1533;ir;k=3;n=2;r=c\a                   the terminal scrolls; no ia
 ~~~
 
 # Implementation status {#implementation-status}
