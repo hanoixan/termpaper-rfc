@@ -1,17 +1,17 @@
 ---
 title: "The Termpaper Protocol (OSC 1338)"
 abbrev: "Termpaper Protocol"
-docname: draft-termpaper-osc1338-00
 category: info
 submissiontype: independent
-ipr: trust200902
-date: 2026-12-10
+ipr: none
+date: 2026-12-11
 keyword: [terminal, OSC, PTY, inline content]
 stand_alone: yes
 pi: [toc, sortrefs, symrefs]
 
 author:
-  - name: The Termpaper authors
+  - name: Sean Dunn
+    org: The Termpaper authors
 
 normative:
   RFC2119:
@@ -109,7 +109,7 @@ informative:
     author:
       org: The Termpaper authors
     date: 2026
-    target: https://github.com/hanoixan/Termpaper/blob/main/docs/protocol-implementation.md
+    target: https://github.com/hanoixan/termpaper/blob/main/docs/protocol-implementation.md
 
 --- abstract
 
@@ -125,37 +125,11 @@ The Termpaper protocol lets a program running in a terminal display rich content
 
 --- note_Status_of_this_Document
 
-Pre-RFC draft, 2026-12-10. Not yet released. This source is kramdown-rfc Markdown: `kdrfc termpaper-rfc.md` (the `kramdown-rfc` gem, with xml2rfc) builds the IETF XML, text and HTML.
+First public draft, 2026-12-11. It may still change, the wire format included; [its repository](https://github.com/hanoixan/termpaper-rfc) has the current version and the history.
 
-**Changes since 2026-12-09 (the 2026-10-20 audit).**
+This is an independent specification. It is not an Internet-Draft, and it has not been submitted to the IETF or any other standards body; it borrows the form of one, and is written in kramdown-rfc Markdown.
 
-- **Wire changes:** `mr` answering `mq` carries the version and features, `v=1;f=…` ({{mr}}, {{detecting-support}}), with profiles; the heartbeat keeps its match as the oldest entry, and the hash covers every message carrying the short id, before it is validated ({{heartbeat-and-state-hash}}); error replies, `er`, for a program that asks with `q=1` ({{error-replies}}); a handshake scope ends by its key too ({{sc}}); the terminal's own events are named with `@`: `@loaded`, `@placed`, `@drop`, `@frame-error` ({{terminal-events}}); `ms` updates are coalesced to one per 50 ms ({{ms}}).
-- **Defined where they were not:** the scope lifecycle as a state machine ({{lifecycle}}), prompt marks ({{terminology}}), display messages ({{consent}}), values and keys ({{structure}}, {{numbers}}), the draw pen's controls ({{d}}), frames from a canvas page ({{frames-from-a-canvas-page}}), fast detection ({{detecting-support}}).
-- **New normative sections:** conformance classes and the test vectors ({{conformance}}), the full ABNF ({{structure}}) and a key table per command ({{keys-by-command}}), the page runtime ({{the-page-runtime}}), multiplexers and intermediaries ({{multiplexers-and-intermediaries}}), registries ({{iana-considerations}}).
-- **{{implementation-status}}** is the implementation status (RFC 7942); how Termpaper implements the protocol moved to its implementation notes.
-
-**Changes since 2026-11-17.**
-
-- **Line feed content placement (8, {{the-rectangle}} to {{content-that-ends}}, new; wire change):** `c` places content by a rectangle of four inclusive edges, `ct`, `cb`, `cl` and `cr`: rows of its span, counted from its anchor row or (with a sign, `-0` the last) from its end row, the lowest the cursor has reached; columns from the left or the right; an empty value leaves a side free, to the page's natural size. `h` is gone: `h=N` is `cb=N-1`, and a `c` without `cb` is malformed. Content reserves `cb + 1` rows only when both row edges count from the anchor and `nr` is not set. Content now lies under the text by default (`ov` puts it over), with a texture's blend keys: `m` (the matching cell background is transparent over it), `nf`, `tn`, `a` and `j`; `ed` is accepted and ignored. An ended item's still holds only what was on the screen. {{structure}} allows empty values where a key's definition says so. The default placement, `cb=9`, looks as `h=10` did.
-
-**Changes since 2026-10-22.**
-
-- **Input to pages ({{input-to-pages}}, new):** a page has first focus (the default: it is offered the keys, pointer events and wheel turns over it, no click needed, and claims or leaves each) or modal focus (as before: a click gives it the keyboard). Its program states the mode, the kinds it accepts (`fo`, `ac` on `c` and `cv`), and whether it routes each event itself (`rf`, with the new `ie`, `ir` and `ia`). A page is offered only kinds it has a handler for, so a page that knows nothing of this behaves as before. Output-only scopes have modal focus only. 11 and {{spoofing}} say what first focus does to keystrokes.
-
-**Changes since 2026-10-15.**
-
-- **Limits ({{limits}}, new):** one table of every limit, with what a terminal must support, what a program may rely on, and what happens past each; it replaces the wordings of {{message-size}}, {{lifetime}} and 11. Live canvases and line feed content now share one limit of live pages, 8 per scope and 32 per pane. A program past its own limit ends only its own pages, and a page ends by how far back it is and how long it has been off screen, no longer by age alone.
-- **New reply `le` ({{limits}}):** a `td` past the texture limit, a transfer past the transfers limit (a blob's included) and an `ms` past the subscriptions limit are refused, and a handshake program is told. Programs that do not know `le` ignore it ({{structure}}). `be` keeps its meaning: a hash missing or not matching.
-- **Wire change, blobs ({{multipart-messages}}, {{bl}}):** a blob still has no overall timeout, but its parts may now be at most 60 seconds apart. A blob with no room left in the terminal's budget, or past the transfers limit, is refused with `le`.
-- **Scopes ({{limits}}, {{lapse}}):** past 64 open scopes in a pane, the oldest output-only scope ends to make room; only a pane of 64 handshake scopes refuses one. Time the terminal spends holding a program's output back does not count toward a lapse or a part timeout.
-- **Consent ({{consent}}, {{limits}}, {{consent-and-untrusted-output}}):** while the user is asked, the pane's output is held, text included, from the message that raised the question, no longer dropped. On `y` it is shown in order, so a one-shot output-only program (`cat` of a file) shows its content once the user allows it; on `n` its display messages are ignored and its text shown. `mq`, `hb` and a handshake `sc` are still answered as they arrive, with `cs=p`. Past what it holds, the terminal reads the PTY more slowly, and the time held does not count toward a lapse.
-- **Backpressure ({{limits}}):** `x` from programs is paced to 1000 messages and 8 MiB a second per pane, and a canvas page that has not loaded holds 1024 messages or 16 MiB: past either, and while a blob is checked, the terminal reads the PTY more slowly, and drops nothing. A canvas page not loaded within 10 s of its `cv` ends, and a handshake program hears `e`. Output-only scopes are stated to have no timeout.
-- **`dr` ({{dr}}):** the size a terminal must draw is now normative (the screen's width, and the screen's height or 1000 rows, whichever is more); larger ones may be ignored. {{implementation-status}} no longer lists it as a difference.
-- **Wire change, multipart ({{multipart-messages}}):** every part but the first now carries the flag `q`, every part but the last only whole Base64 quads, and a part without `q` discards an incomplete message of the same route. A sender of the earlier draft (only `p`) has its later parts taken as messages of their own, or ignored; update both ends together.
-- **Parsing ({{parsing}}, new):** both directions' scanners as state machines, with cancel bytes, an exact 65,536-byte maximum ({{message-size}}) and the lone-SOH rule.
-- **Echo of input messages ({{echo-of-input-messages}}, new):** the bounds a terminal keeps when it removes the echo of its own replies, and a known limit on Windows: text the terminal hides still takes rows in ConPTY.
-
-The rest of this section describes the document as a whole.
+**License.** This document is licensed under the [Creative Commons Attribution 4.0 International license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The test vectors {{FIXTURES}} are licensed under either of the MIT license or the Apache License, Version 2.0.
 
 - **What it covers.** This document specifies the complete protocol:
   - line feed mode;
@@ -163,10 +137,7 @@ The rest of this section describes the document as a whole.
   - scopes, with their handshake, heartbeat and state hash;
   - the channels between a program and its content;
   - metadata.
-- **What it replaces.**
-  - It supersedes Termpaper's first design of OSC 1338 (`reference/designs/1338-protocol.md` in the Termpaper repository, <https://github.com/hanoixan/Termpaper>).
-  - The legacy OSC 7770 encoding and its TCP side channel are out of scope.
-- **Appendices.** {{examples}} gives examples, {{implementation-status}} the implementation status (RFC 7942, to be removed before publication). Both are informative; the body is normative. How Termpaper implements the protocol (its transport handling, page runtime and client libraries) is described outside this document, in its implementation notes {{TERMPAPER-IMPL}}.
+- **Appendices.** {{examples}} gives examples, {{implementation-status}} the implementation status, in the form of RFC 7942. Both are informative; the body is normative. How Termpaper implements the protocol (its transport handling, page runtime and client libraries) is described outside this document, in its implementation notes {{TERMPAPER-IMPL}}.
 
 **Design principle.** The application owns its state, and the terminal's copy of it is disposable. Anything that may desynchronize the two is made cheap to detect and cheap to recover from:
 
@@ -945,7 +916,7 @@ A terminal MUST NOT show content or canvases from a program without the user's c
 
 - **always**, by a setting, which SHOULD default to off ({{security-considerations}});
 - **per profile**;
-- **by asking the user** the first time a program in a pane opens a scope.
+- **by asking the user** when a program opens a scope in a pane. The answer MAY hold for the pane, or only for a time, after which the terminal asks again: Termpaper asks once each time a program runs ({{consent-and-untrusted-output}}).
 
 | `cs` | Meaning | Terminal behavior |
 |---|---|---|
@@ -1171,7 +1142,7 @@ edge = [ "-" ] 1*5DIGIT          0–65535, either sign; "-0" is not "0"
 **Malformed** ({{structure}}: ignored as a whole):
 
 - a missing `cb`;
-- an edge not of the form above, or past 65535 (`+1`, `{{relation-to-other-protocols}}`, `-`, `--1`, `100000`);
+- an edge not of the form above, or past 65535 (`+1`, `1.5`, `-`, `--1`, `100000`);
 - an empty value on any key other than the four edges;
 - the static errors of {{the-rectangle}};
 - an `m`, `a`, `j` or `ed` that `td` would not accept.
@@ -1726,13 +1697,13 @@ A terminal MUST NOT write any other reply that echoes text the output chose. An 
 
 ## Consent and untrusted output {#consent-and-untrusted-output}
 
-Termpaper asks by default: the first program to open a scope in a pane shows a consent bar, and the pane's output waits, unshown, until the user answers ("Always allow content from programs" is off): **Allow** shows it, **Deny** shows its text without content. The answer holds for the pane until it closes: after **Allow**, later output in that pane displays without asking, and after **Deny** none does. A terminal MAY ask again for each program; it MUST NOT treat silence as consent ({{consent}}).
+Termpaper asks by default: a program that opens a scope in a pane shows a consent bar, and the pane's output waits, unshown, until the user answers (its setting "Allow Page Content" is "Ask First"): **Allow** shows it, **Deny** shows its text without content. The answer holds for that run of the program: while a scope is open in the pane, later output there displays without asking after **Allow**, and shows no content after **Deny**. Once no scope is open in the pane (the program ended its scopes or left the foreground, a prompt mark ended an output-only one, or they lapsed), the answer is gone, and the next program to open a scope is asked about anew. The setting has two other values: "Always" shows content without asking, and "Ignore" never shows it and never asks, saying so once in the pane each time a program runs. A terminal MAY let an answer hold for longer, such as until the pane closes; it MUST NOT treat silence as consent ({{consent}}).
 
-When consent is granted always, or for a pane, it is granted to the output, not to a program the user chose. Then:
+Consent is granted to a pane's output, not to a program the user chose: for as long as it holds, whether always, for a pane or for one program's run, it covers whatever else writes to that pane, such as a background job. Then:
 
 - **Untrusted output runs scripts.** Output that sends 1338 messages need not come from a program the user trusts: a file shown with `cat`, a page fetched with `curl`, a commit message, a package's build log, or a remote server over SSH can open a scope and show line feed content or canvas pages. Their JavaScript runs, inside the sandbox and content policy above: it reaches no network, no other page and nothing of the terminal's, but it has the CPU, the rows it is given and the user's eye.
 - **Pages keep running when not visible.** A live page runs, though the webview may throttle it, while it is scrolled out of view, in an inactive tab, or in a minimized window, and a canvas page runs while none of its cells is on screen. It costs CPU, memory and battery until it ends (its scope ends or lapses, a prompt mark ends an output-only scope ({{lifetime}}), the user closes it, or a terminal limit forces it). Output from `cat` therefore runs until the shell's prompt returns; output from a stream that does not end (`tail -f`, a remote session) keeps its pages running. A terminal MAY throttle or pause pages it is not showing; Termpaper limits live pages ({{limits}}), ending first those longest off screen, but does not pause them.
-- **What is gained by asking.** With the default, a pane that never ran a program the user allowed shows nothing from such output: until the user answers, its output waits unshown, and after **Deny** its messages are ignored ({{consent}}) and the user sees the fallback text.
+- **What is gained by asking.** With the default, such output shows nothing unless the user allows it, or it arrives while a program they allowed still has a scope open: until the user answers, its output waits unshown, and after **Deny** its messages are ignored ({{consent}}) and the user sees the fallback text.
 
 ## Spoofing {#spoofing}
 
