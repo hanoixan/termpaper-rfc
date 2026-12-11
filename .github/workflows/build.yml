@@ -30,8 +30,10 @@ jobs:
           kdrfc -h -t termpaper-rfc.md
           ls -l
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: draft
+          if-no-files-found: ignore
           path: |
             out/termpaper-rfc.xml
             out/termpaper-rfc.txt
