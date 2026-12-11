@@ -424,7 +424,7 @@ A message whose body breaks the grammar of {{structure}} (a control character in
 
 ## Structure {#structure}
 
-```abnf
+~~~abnf
 message    = out-message / in-message
 out-message = ESC "]" "1338;" body out-term
 in-message = SOH "1338;" body BEL
@@ -456,7 +456,7 @@ LCALPHA    = %x61-7A
 ESC        = %x1B
 SOH        = %x01
 BEL        = %x07
-```
+~~~
 
 ALPHA and DIGIT are RFC 5234's core rules. A value's own grammar, where it has one, is in its key's table ({{keys-by-command}} and the sections it names).
 
@@ -588,10 +588,10 @@ Output can make a terminal hold pages, images, blobs and messages. Every resourc
 
 **`le`: limit exceeded.**
 
-```
+~~~
 SOH 1338;le;k=<short id>;c=<command>[;i=<id>|v=<id>|t=<id>|h=<handle>] BEL
 SOH 1338;le;k=<short id>;c=bl;v=<canvas>[;n=<name>][;h=<hash>] BEL
-```
+~~~
 
 The terminal sends `le` when it refuses a message for a limit of this table, other than a scope (which gets an `sr` without `s`).
 
@@ -663,9 +663,9 @@ Keys are per command: the same letters mean different things in different comman
 
 ## `mq`: metadata query {#mq}
 
-```
+~~~
 E]1338;mq;h=<handle>[;wh][;ww][;r][;c][;cw][;ch][;dpr][;cs] ST
-```
+~~~
 
 | Key | Req | Value | Meaning |
 |---|---|---|---|
@@ -680,9 +680,9 @@ E]1338;mq;h=<handle>[;wh][;ww][;r][;c][;cw][;ch][;dpr][;cs] ST
 
 ## `mr`: metadata response {#mr}
 
-```
+~~~
 SOH 1338;mr;h=<handle>[;k=<short id>][;v=<version>;f=<features>][;wh=<px>][;ww=<px>][;r=<n>][;c=<n>][;cw=<px>][;ch=<px>][;dpr=<x>][;cs=<y|n|p>] BEL
-```
+~~~
 
 | Key | Value |
 |---|---|
@@ -734,9 +734,9 @@ A terminal that implements a profile lists its features; the profile's name is n
 
 ## `ms`: metadata subscribe {#ms}
 
-```
+~~~
 E]1338;ms;k=<short id>;h=<handle>[;<flags as in mq>] ST
-```
+~~~
 
 - **Scope.** Subscriptions belong to a handshake scope.
 - **Handle.** 1–16 Base62 characters, as in `mq`. An `ms` with any other handle is ignored.
@@ -764,7 +764,7 @@ A scope holds one program's items, canvases and textures. Programs never see or 
 
 A program SHOULD generate a fresh scope key for every opening `sc`: at start-up, and again for each rebuild ({{sc}}). A key is made from a 32-bit number:
 
-```
+~~~
 pidBits  = number of bits needed for the largest PID the system can issue
            Linux: from /proc/sys/kernel/pid_max (e.g. 4194304, systemd's setting, -> 22 bits;
                   32768, the kernel's default, -> 15 bits)
@@ -775,7 +775,7 @@ random   = (32 - pidBits) bits from a cryptographically secure generator
 n32      = pid << (32 - pidBits) | random
 key      = n32 in Base62 (alphabet 0-9, A-Z, a-z, most significant digit first),
            left-padded with "0" to exactly 6 characters
-```
+~~~
 
 Keys are always exactly 6 characters. Short ids ({{sr}}) are at most 5, so the two can never be confused.
 
@@ -793,16 +793,16 @@ Keys are always exactly 6 characters. Short ids ({{sr}}) are at most 5, so the t
 
 ## `sc`: opening and ending a scope {#sc}
 
-```
+~~~
 E]1338;sc;k=<key>[;h][;q=<0|1>] ST    open the scope; h = expect a handshake; q = error replies (6.8)
 E]1338;sc;k=<key or short id>;x ST     end the scope
-```
+~~~
 
 A handshake `sc` MAY also carry a blob cache token:
 
-```
+~~~
 E]1338;sc;k=<key>;h;bc=<token> ST
-```
+~~~
 
 **`bc`: the blob cache token.** 22 Base64url characters (128 bits), which the program chooses at random once per process and reuses on every rebuild. It names the program's blob cache in this pane ({{bl}}): holding the token is what grants access to it, and the terminal never lists one token's blobs to a scope opened with another. A terminal ignores `bc` on an output-only `sc`, and ignores a malformed one. A handshake scope without a token (none sent, or a malformed one) still gets its blobs delivered, but none is kept for it: its `sr` lists no `bh`, and every reference it sends is answered with `be`.
 
@@ -856,10 +856,10 @@ A message with the scope's full key sent after `sr` reaches no scope, and is ign
 
 ## `sr`: the handshake reply {#sr}
 
-```
+~~~
 SOH 1338;sr;k=<key>;s=<short id>;cs=<y|n|p>[;bh=<hash>,<hash>,…] BEL
 SOH 1338;sr;k=<key>;cs=<…> BEL                     refused: no s
-```
+~~~
 
 | Key | Meaning |
 |---|---|
@@ -901,11 +901,11 @@ The hash therefore says whether the terminal received every byte the program sen
 
 **Heartbeat.** The program sends a heartbeat at least every 3 seconds:
 
-```
+~~~
 E]1338;hb;k=<short id> ST
 SOH 1338;hr;k=<short id>;y;f=<hash>;cs=<y|n|p> BEL      alive
 SOH 1338;hr;k=<short id> BEL                           lapsed: rebuild
-```
+~~~
 
 `f` is the terminal's current hash, as 16 lowercase hexadecimal digits.
 
@@ -961,9 +961,9 @@ Output-only programs cannot hear about a change of consent. Their output is held
 
 A program that asks for them, with `q=1` on its handshake `sc`, hears why a message for its scope was not carried out:
 
-```
+~~~
 SOH 1338;er;k=<short id>[;c=<cmd>][;i=<n>|;v=<n>];e=<code> BEL
-```
+~~~
 
 | Key | Meaning |
 |---|---|
@@ -991,10 +991,10 @@ In a handshake scope, every item has a channel automatically: line feed content 
 
 ## `x`: transmit {#x}
 
-```
+~~~
 E]1338;x;k=<short id>;i=<content>|v=<canvas>:<base64> ST       program to item
 SOH 1338;x;k=<short id>;i=<content>|v=<canvas>:<base64> BEL    item to program
-```
+~~~
 
 - **Exactly one item.** Every `x` carries exactly one of `i` or `v`.
 - **Payload.** The payload is a UTF-8 JSON object, `{"name": <string>, "data": <any JSON>}`. The terminal relays its `name` and `data` unchanged, in each direction.
@@ -1017,10 +1017,10 @@ The terminal sends these to a program as `x` on an item's channel, in addition t
 
 ## `e`: end an item's channel {#e}
 
-```
+~~~
 E]1338;e;k=<short id>;i=<content>|v=<canvas> ST       program ends it
 SOH 1338;e;k=<short id>;i=<content>|v=<canvas> BEL    terminal ends it
-```
+~~~
 
 - **After `e`.** No further `x` is sent for that item, and the item ends and follows its lifetime, `l`: line feed content by 8, canvases by 9.8.
 - **Terminal-side end.** The terminal sends `e` when it ends an item itself: when the user closes it, or when it is removed from the buffer. It does so only while the scope is live ({{when-the-terminal-writes-to-stdin}}).
@@ -1059,11 +1059,11 @@ Pages of output-only scopes always have modal focus: they have no program to rou
 
 **Routing through the program.** A page made with `rf` has every offered event go to its program first, which routes it, and hears the page's answer:
 
-```
+~~~
 SOH 1338;ie;k=<short id>;i=<content>|v=<canvas>;n=<seq>;t=<k|m|b|w>:<base64 JSON> BEL      terminal to program
 E]1338;ir;k=<short id>;n=<seq>[-<seq>];r=<p|c|d> ST                                      program to terminal
 SOH 1338;ia;k=<short id>;n=<seq>;c=<y|n|t> BEL                                           terminal to program
-```
+~~~
 
 - **`ie`** is the event. `n` numbers the scope's events, 1 for the first after the scope opens, one more for each, across all its pages. `t` is its kind. The payload is a JSON object:
   - keys: `key` and `code` (as the browser names them), `typed` (exactly what the terminal would have written to the PTY for the key, in its current modes: `"\u001b[A"` for Up, `"\u001bOA"` in application cursor mode, `"\u001b[13;5u"` for Ctrl+Enter under the kitty keyboard protocol; under win32-input-mode, which only ConPTY asks for and reads, the key's bytes without it, which is what the program reads of the key), `alt`, `ctrl`, `shift`, `meta`, `repeat`;
@@ -1142,12 +1142,12 @@ Messages between the runtime and the terminal (named with `_`) are the terminal'
 
 # Line feed mode: `c` {#line-feed-mode-c}
 
-```
+~~~
 E]1338;c;k=<scope>;i=<content>;cb=[<edge>][;ct=[<edge>]][;cl=[<edge>]][;cr=[<edge>]][;nr][;ov]
         [;m=<mask>][;nf][;tn][;a=<scale>][;j=<hv>][;ed=<modes>][;l=<f|r>][;z][;p]:<base64 html> ST
 
 edge = [ "-" ] 1*5DIGIT          0–65535, either sign; "-0" is not "0"
-```
+~~~
 
 | Key | Req | Value | Meaning |
 |---|---|---|---|
@@ -1227,12 +1227,12 @@ A terminal MAY delete the blank rows that removed `l=r` items leave ({{line-feed
 
 **Resolution**, with `A` the anchor line, `E` the end row and `C` the pane's columns:
 
-```
+~~~
 row(+n)    = A + n
 row(-n)    = max(A, E - n)
 column(+n) = n
 column(-n) = C - 1 - n
-```
+~~~
 
 **`ct` is the upper side.**
 
@@ -1328,9 +1328,9 @@ In a terminal without the protocol, every message is dropped and the printed tex
 
 ## `cv`: canvas define {#cv}
 
-```
+~~~
 E]1338;cv;k=<scope>;v=<id>[;w=<px>;h=<px>][;l=<f|r>][;z][;p]:<base64 html> ST
-```
+~~~
 
 | Key | Req | Value | Meaning |
 |---|---|---|---|
@@ -1351,10 +1351,10 @@ E]1338;cv;k=<scope>;v=<id>[;w=<px>;h=<px>][;l=<f|r>][;z][;p]:<base64 html> ST
 
 ## `td`: texture define {#td}
 
-```
+~~~
 E]1338;td;k=<scope>;t=<id>;v=<canvas>[;x=<px>;y=<px>;w=<px>;h=<px>][;r=<rows>;c=<cols>][;g=<cols>x<rows>]
          [;m=<mask>][;nf][;in][;tn][;a=<scale>][;j=<hv>][;ed=<modes>] ST
-```
+~~~
 
 | Key | Default for a new texture | Meaning |
 |---|---|---|
@@ -1398,11 +1398,11 @@ A texture defined without `g` is a grid of one.
 
 ## `d`: draw runs {#d}
 
-```
+~~~
 E]1338;d;k=<scope>;t=<id>[;o=<row>,<col>] ST              start a run
 E]1338;d;k=<scope>;t=<id>;u=<code>[;n=<count>] ST         start a glyph run
 E]1338;d;k=<scope> ST                                     end the run
-```
+~~~
 
 **Starting a run.** `d;k;t` sets the draw pen to texture `t` of scope `k`. The pen is cursor state, like SGR attributes.
 
@@ -1457,9 +1457,9 @@ Any other character prints unbound. Without `n`, the run covers the rest of `t`'
 
 ## `dr`: draw rectangle {#dr}
 
-```
+~~~
 E]1338;dr;k=<scope>;t=<id>[;o=<row>,<col>] ST
-```
+~~~
 
 `dr` MUST behave exactly as if the program had sent all of the following:
 
@@ -1481,10 +1481,10 @@ This has three consequences:
 
 ## `cx` and `tx`: releasing ids {#cx-and-tx}
 
-```
+~~~
 E]1338;cx;k=<scope>;v=<id>[;n=<count>] ST
 E]1338;tx;k=<scope>;t=<id>[;n=<count>] ST
-```
+~~~
 
 - **The range.** Each releases ids `id` to `id + n − 1` in the scope. `n` defaults to 1. Undefined ids in the range are skipped.
 - **`cx`.** Each canvas ends ({{lifetime}}), its page is destroyed and its channel ended. Textures and cells drawn from a frozen canvas keep its last frame; a removed canvas's cells are erased.
@@ -1512,12 +1512,12 @@ Line feed content's mask ({{order-and-blending}}) is tested the same way, but as
 
 For a texture of `R` rows and `C` columns, a source rectangle of `w × h` canvas pixels, and a cell size of `cw × ch` device pixels (CSS pixels times `dpr`):
 
-```
+~~~
 rect   = (C·cw) × (R·ch)
 scale  = fit: min(C·cw/w, R·ch/h)    fill: max(C·cw/w, R·ch/h)
          stretch: C·cw/w horizontally, R·ch/h vertically
 image  = (w·scale) × (h·scale), placed in rect by j
-```
+~~~
 
 - **The cell's square.** A cell bound at offset `(dr, dc)` covers the square `(dc·cw, dr·ch, cw, ch)` of the rectangle, in unwrapped coordinates.
 - **Edge modes.** Each sample point `(px, py)` of that square is mapped into the rectangle, axis by axis:
@@ -1608,11 +1608,11 @@ Output-only scopes have no timeout ({{limits}}).
 
 ## `bl`: blob streams {#bl}
 
-```
+~~~
 E]1338;bl;k=<short id>;v=<canvas>;n=<name>;h=<hash>[;t=<mime>][;z][;p]:<base64> ST    with data
 E]1338;bl;k=<short id>;v=<canvas>;n=<name>;h=<hash>[;t=<mime>] ST                       by reference
 SOH 1338;be;k=<short id>;n=<name>;h=<hash> BEL                                          missing or refused
-```
+~~~
 
 - **What it does.** `bl` delivers a binary object, such as a video file, to canvas `v`'s page under `name`: 1–64 characters of `0-9`, `A-Z`, `a-z`, `.`, `_` and `-`, since `be` echoes it into stdin ({{when-the-terminal-writes-to-stdin}}). A `bl` with any other name is ignored. It needs a handshake scope.
 - **The hash.** `h` is required: the first 16 bytes of the SHA-256 of the blob's bytes (after `z` decompression), in Base64url without padding, 22 characters.
@@ -1808,16 +1808,16 @@ Keys in these examples: `4fT0bQ` is a program's scope key; `3` is the short id a
 
 ## Showing an image, output only {#showing-an-image-output-only}
 
-```
+~~~
 E]1338;sc;k=4fT0bQ\a
 E]1338;c;k=4fT0bQ;i=0;cb=7:<base64 html with a data: image>\a  then 8 line feeds
-```
+~~~
 
 Two messages plus the rows, and no reply to wait for.
 
 ## An interactive page {#an-interactive-page}
 
-```
+~~~
 app:  E]1338;mq;h=1;cs\a                    term: SOH 1338;mr;h=1;cs=y\a
 app:  E]1338;sc;k=4fT0bQ;h\a                term: SOH 1338;sr;k=4fT0bQ;s=3;cs=y\a
 app:  E]1338;c;k=3;i=0;cb=9;p:<part 1>\a  E]1338;c;k=3;i=0;q:<part 2>\a  then 10 line feeds
@@ -1825,45 +1825,45 @@ term: SOH 1338;x;k=3;i=0:<{"name":"loaded","data":{}}>\a
 app:  E]1338;x;k=3;i=0:<{"name":"update","data":…}>\a
 app:  E]1338;hb;k=3\a                       term: SOH 1338;hr;k=3;y;f=8d1c…;cs=y\a   (every 3 s)
 app:  E]1338;sc;k=3;x\a                     on exit
-```
+~~~
 
 ## A masked image in a draw run (output only) {#a-masked-image-in-a-draw-run-output-only}
 
-```
+~~~
 E]1338;sc;k=4fT0bQ\a
 E]1338;cv;k=4fT0bQ;v=1;w=640;h=360;z:<page>\a
 E]1338;td;k=4fT0bQ;t=1;v=1;r=10;c=40;m=4\a
 E]1338;d;k=4fT0bQ;t=1\a E[44m<spaces where the image shows>E[49m<other text> … E]1338;d;k=4fT0bQ\a
-```
+~~~
 
 The run costs 22 + 18 bytes. With a handshake scope's short id, it would be 17 + 13.
 
 ## A custom font with several ranges {#a-custom-font-with-several-ranges}
 
-```
+~~~
 E]1338;cv;k=3;v=5;w=288;h=468;z:<page drawing the glyphs>\a
 E]1338;td;k=3;t=100;v=5;x=0;y=0;w=288;h=396;g=16x11;a=stretch;tn\a
 E]1338;td;k=3;t=276;v=5;x=0;y=396;w=288;h=72;g=8x2;c=2;a=stretch;nf\a
 E]1338;tx;k=3;t=264;n=12\a
 E]1338;d;k=3;t=100;u=65;n=26\aSCORE E]1338;d;k=3;t=126;u=48;n=10\a042 E]1338;d;k=3;t=136;u=9472;n=128\a┃ E]1338;d;k=3;t=276;u=128512;n=16\a😀😎E]1338;d;k=3\a
-```
+~~~
 
 ## A movie, delivered as a blob {#a-movie-delivered-as-a-blob}
 
-```
+~~~
 E]1338;cv;k=3;v=3;w=1280;h=720:<page that plays blob "movie" into the canvas>\a
 E]1338;bl;k=3;v=3;n=movie;h=<hash>;t=video/webm;p:<part 1>\a  …  E]1338;bl;k=3;v=3;n=movie;q:<last part>\a
 E]1338;td;k=3;t=7;v=3;r=18;c=64\a
 E]1338;dr;k=3;t=7\a
-```
+~~~
 
 ## Suspend and resume {#suspend-and-resume}
 
-```
+~~~
 suspend: E]1338;sc;k=3;x\a            the SIGTSTP handler ends the scope: its items freeze or are removed
 resume:  E]1338;sc;k=9rLm2W;h\a       term: SOH 1338;sr;k=9rLm2W;s=5;cs=y\a
          … definitions and drawing from current state, with k=5, at the cursor …
-```
+~~~
 
 The resumed scope has a fresh key ({{the-scope-key}}), not the one it opened with before.
 
@@ -1873,14 +1873,14 @@ A program without a SIGTSTP handler (on Windows, say) finds its scope lapsed whe
 
 A page made with `rf` ({{input-to-pages}}). The user types `a` over it, then turns the wheel; the program's filter sends the key to the page, which leaves it, and the wheel to the console.
 
-```
+~~~
 app:  E]1338;c;k=3;i=0;cb=3;ac=kw;rf:<page>\a   then 4 line feeds
 term: SOH 1338;ie;k=3;i=0;n=1;t=k:<{"key":"a","code":"KeyA","typed":"a",…}>\a
 app:  E]1338;ir;k=3;n=1;r=p\a
 term: SOH 1338;ia;k=3;n=1;c=n\a                 the program types "a" itself
 term: SOH 1338;ie;k=3;i=0;n=2;t=w:<{"x":40,"y":12,"dx":0,"dy":120,"mode":0,…}>\a
 app:  E]1338;ir;k=3;n=2;r=c\a                   the terminal scrolls; no ia
-```
+~~~
 
 # Implementation status {#implementation-status}
 
