@@ -1,5 +1,5 @@
 out/
 *.xml
 *.txt
-!LICENSE*
+!LICENSES/*.txt
 *.html

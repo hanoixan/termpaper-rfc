@@ -19,4 +19,4 @@ Termpaper (<https://github.com/hanoixan/Termpaper>) consumes this repository as 
 
 All hashes and keys were produced by a reference implementation. When adding a vector, compute its expected value independently, then run every implementation's suite against it (for Termpaper, `npm test`, `cd clients/python && python -m pytest`, and `clients/c/tests/build.bat` or `build.sh`, with the submodule pointed at your change).
 
-The vectors are licensed MIT OR Apache-2.0 (`../LICENSE-MIT`, `../LICENSE-APACHE`), so any implementation can copy them.
+The vectors are licensed MIT OR Apache-2.0 (`../LICENSES/MIT.txt`, `../LICENSES/Apache-2.0.txt`), so any implementation can copy them.

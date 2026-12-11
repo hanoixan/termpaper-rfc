@@ -1,0 +1,15 @@
+version = 1
+SPDX-PackageName = "termpaper-rfc"
+SPDX-PackageDownloadLocation = "https://github.com/hanoixan/termpaper-rfc"
+
+# The conformance vectors, the build tooling and the repository's other files.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Sean Dunn"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+# The specification text. The last matching annotation wins.
+[[annotations]]
+path = "termpaper-rfc.md"
+SPDX-FileCopyrightText = "2026 Sean Dunn"
+SPDX-License-Identifier = "CC-BY-4.0"

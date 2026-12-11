@@ -12,8 +12,8 @@ This repository holds the specification and the conformance vectors that impleme
 |---|---|
 | `termpaper-rfc.md` | The specification, in kramdown-rfc Markdown |
 | `vectors/` | The conformance vectors, JSON (see `vectors/README.md`) |
-| `LICENSE` | CC-BY-4.0, for the specification text |
-| `LICENSE-MIT`, `LICENSE-APACHE` | MIT and Apache-2.0, for the vectors |
+| `LICENSES/` | The license texts: CC-BY-4.0, MIT and Apache-2.0 |
+| `REUSE.toml` | Which license covers which files (see Licensing) |
 
 ## Reading and building the draft
 
@@ -33,9 +33,11 @@ Each file in `vectors/` is plain JSON with inputs and the exact outputs a confor
 
 ## Licensing
 
-- **The specification text** (`termpaper-rfc.md`) is licensed under the Creative Commons Attribution 4.0 International license (CC-BY-4.0), in `LICENSE`.
-- **The conformance vectors** (everything in `vectors/`) are licensed under either of the MIT license (`LICENSE-MIT`) or the Apache License, Version 2.0 (`LICENSE-APACHE`), at your option, so that they can be copied into implementations under either.
-- Anything else here (this README, the CI workflow) is under the same terms as the vectors.
+This repository follows the [REUSE](https://reuse.software/) specification: the license texts are in `LICENSES/`, and `REUSE.toml` says which covers which files.
+
+- **The specification text** (`termpaper-rfc.md`) is licensed under the Creative Commons Attribution 4.0 International license (CC-BY-4.0), in `LICENSES/CC-BY-4.0.txt`.
+- **The conformance vectors** (everything in `vectors/`) are licensed under either of the MIT license (`LICENSES/MIT.txt`) or the Apache License, Version 2.0 (`LICENSES/Apache-2.0.txt`), at your option, so that they can be copied into implementations under either.
+- Anything else here (this README, the build check, the CI workflow) is under the same terms as the vectors.
 
 ## Contributing
 
